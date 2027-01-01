@@ -21,9 +21,8 @@ enum MainMenuColumn {
 
 class MainMenuState extends MusicBeatState
 {
-	public static var psychEngineVersion:String = 'Alpha V7';
+	public static var psychEngineVersion:String = 'Beta 1';
 	public static var curSelected:Int = 0;
-	public static var gamever:String = 'ALPHA 6';
 	public static var curColumn:MainMenuColumn = LEFT;
 	var allowMouse:Bool = true;
 
@@ -142,6 +141,19 @@ class MainMenuState extends MusicBeatState
 		menuItems.scale.set(0.75, 0.75);
 		menuItems.updateHitbox();
 		menuItems.y += 40;
+
+		var smallScale:Float = 0.8; // left/down/right 아이템만 추가로 줄이는 비율
+		var smallBaseX:Float = 25; // 세 아이템 배치의 왼쪽 기준점
+		for (it in [leftItem, downItem, rightItem])
+		{
+			if (it == null) continue;
+			var oldH:Float = it.height;
+			it.scale.set(it.scale.x * smallScale, it.scale.y * smallScale);
+			it.updateHitbox();
+			it.x = smallBaseX + (it.x - smallBaseX) * smallScale; // 간격도 같은 비율로 축소
+			it.y += oldH - it.height; // 아래 기준선 유지
+		}
+
 		var idx:Int = 0;
 		for (memb in menuItems)
 		{
@@ -158,19 +170,6 @@ class MainMenuState extends MusicBeatState
 			idx++;
 		}
 
-		
-		var psychVer:FlxText = new FlxText(12, FlxG.height - 66, 0, Language.getPhrase('psychVer','Legend Engine Version: ') + psychEngineVersion, 12);
-		psychVer.scrollFactor.set();
-		psychVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		add(psychVer);
-		var fnfVer:FlxText = new FlxText(12, FlxG.height - 45, 0, Language.getPhrase( 'fnfVer','FNF Version: ') + Application.current.meta.get('version'), 12);
-		fnfVer.scrollFactor.set();
-		fnfVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		add(fnfVer);
-		var gameVer:FlxText = new FlxText(12, FlxG.height - 24, 0, Language.getPhrase('gameVer', "Mod's Ver: ") + gamever, 12);
-		gameVer.scrollFactor.set();
-		gameVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		add(gameVer);
 		changeItem();
 
 		#if ACHIEVEMENTS_ALLOWED

@@ -57,11 +57,21 @@ class FPSCounter extends TextField
 
 		currentFPS = times.length < FlxG.updateFramerate ? times.length : FlxG.updateFramerate;		
 		updateText();
+		updateBackground();
 		deltaTimeout = 0.0;
 	}
 
+	function updateBackground():Void
+	{
+		graphics.clear();
+		graphics.beginFill(0x000000, 0.5);
+		graphics.drawRect(-6, -3, width + 12, height + 6);
+		graphics.endFill();
+	}
+
 	public dynamic function updateText():Void { // so people can override it in hscript
-		text = 'FPS: ${currentFPS}'
+		text = 'FNF Battle cats : legend begins (${states.MainMenuState.psychEngineVersion})'
+		+ '\nFPS: ${currentFPS}'
 		+ '\nMemory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}';
 
 		textColor = 0xFFFFFFFF;
