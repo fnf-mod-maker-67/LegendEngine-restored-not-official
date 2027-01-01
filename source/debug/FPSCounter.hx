@@ -40,7 +40,7 @@ class FPSCounter extends Sprite
 		multiline = true;
 		textField.text = "FPS: ";
 
-		addChild(textField)
+		addChild(textField);
 
 		times = [];
 	}
