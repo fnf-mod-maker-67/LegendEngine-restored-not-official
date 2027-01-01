@@ -2,6 +2,7 @@ package debug;
 
 import flixel.FlxG;
 import openfl.text.TextField;
+import openfl.display.Sprite;
 import openfl.text.TextFormat;
 import openfl.system.System;
 
@@ -9,11 +10,12 @@ import openfl.system.System;
 	The FPS class provides an easy-to-use monitor to display
 	the current frame rate of an OpenFL project
 **/
-class FPSCounter extends TextField
+class FPSCounter extends Sprite
 {
 	/**
 		The current frame rate, expressed using frames-per-second
 	**/
+	var textField:TextField;
 	public var currentFPS(default, null):Int;
 
 	/**
@@ -36,7 +38,9 @@ class FPSCounter extends TextField
 		defaultTextFormat = new TextFormat("_sans", 14, color);
 		autoSize = LEFT;
 		multiline = true;
-		text = "FPS: ";
+		textField.text = "FPS: ";
+
+		addChild(textField)
 
 		times = [];
 	}
@@ -70,7 +74,7 @@ class FPSCounter extends TextField
 	}
 
 	public dynamic function updateText():Void { // so people can override it in hscript
-		text = 'FNF Battle cats : legend begins (${states.MainMenuState.psychEngineVersion})'
+		textField.text = 'FNF Battle cats : legend begins (${states.MainMenuState.psychEngineVersion})'
 		+ '\nFPS: ${currentFPS}'
 		+ '\nMemory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}';
 
