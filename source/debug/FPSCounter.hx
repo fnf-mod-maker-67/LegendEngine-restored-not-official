@@ -82,7 +82,7 @@ class FPSCounter extends Sprite
 
 		textField.textColor = 0xFFFFFFFF;
 		if (currentFPS < FlxG.drawFramerate * 0.5)
-			textColor = 0xFFFF0000;
+			textField.textColor = 0xFFFF0000;
 	}
 
 	inline function get_memoryMegas():Float
