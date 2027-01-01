@@ -6,7 +6,7 @@ on:
 
 jobs:
   # --------------------------------------------------
-  # [박스 1] 빌드 작업 (질문자님의 기존 빌드 코드)
+  # [박스 1] 빌드 작업
   # --------------------------------------------------
   build:
     runs-on: windows-latest
@@ -20,19 +20,29 @@ jobs:
         run: |
           haxelib setup C:\haxelib
 
+      # [1번 적용] Haxelib 전용 캐시 (Project.xml이 안 바뀌면 라이브러리 설치 스킵)
+      - name: Cache Haxelib
+        id: cache-haxelib
+        uses: actions/cache@v4
+        with:
+          path: C:\haxelib
+          key: ${{ runner.os }}-haxelib-${{ hashFiles('**/Project.xml') }}
+
+      # [3번 적용] C++ 컴파일 오브젝트 캐시 (매 빌드마다 최신 상태로 갱신하여 증분 빌드 극대화)
       - name: Cache Windows Build Object Files
         uses: actions/cache@v4
         with:
           path: |
-            C:\haxelib
             export/release/windows/obj
-            C:\hostedtoolcache\windows\haxe\4.3.7\x64\lib\hxcpp
             .haxecache
-          key: ${{ runner.os }}-build-obj-${{ hashFiles('**/Project.xml') }}
+          key: ${{ runner.os }}-build-obj-${{ hashFiles('**/Project.xml') }}-${{ github.sha }}
           restore-keys: |
+            ${{ runner.os }}-build-obj-${{ hashFiles('**/Project.xml') }}-
             ${{ runner.os }}-build-obj-
 
+      # 캐시가 없을 때만 라이브러리 설치 실행
       - name: Install Libraries
+        if: steps.cache-haxelib.outputs.cache-hit != 'true'
         run: |
           haxelib install lime 8.1.2
           haxelib install openfl 9.3.3
@@ -49,6 +59,12 @@ jobs:
           haxelib install hxvlc 2.0.1
           haxelib git linc_luajit https://github.com/superpowers04/linc_luajit
           haxelib run lime setup
+
+      # 캐시에서 복원된 경우에도 lime 명령어 연결을 위해 setup만 빠르게 실행
+      - name: Setup Lime Command
+        if: steps.cache-haxelib.outputs.cache-hit == 'true'
+        run: |
+          haxelib run lime setup -y
 
       - name: Build Psych Engine
         env:
@@ -68,17 +84,15 @@ jobs:
   # --------------------------------------------------
   deliver_file:
     runs-on: windows-latest
-    needs: build # 👈 [초특급 핵심!] 이 명령어가 들어가야만 화면에서 빌드 박스 뒤에 화살표로 연결됩니다!
+    needs: build
     
     steps:
-      # 1. 같은 워크플로우의 build 단계에서 구운 보관함을 가져옵니다.
       - name: Download Artifact from Build Job
         uses: actions/download-artifact@v4
         with:
           name: FNF-BattleCats-Build
           path: ./extracted_files
 
-      # 2. 파일이 배달될 대상 리포지토리를 가져옵니다.
       - name: Checkout Target Release Repository
         uses: actions/checkout@v4
         with:
@@ -86,19 +100,17 @@ jobs:
           token: ${{ secrets.FNF_TOKEN }}
           path: ./target_repo
 
-      # 3. 배달할 파일 딱 하나만 복사합니다.
       - name: Copy Specific File Only
         shell: bash
         run: |
           mkdir -p ./target_repo/fnf-battle-cats-legend-begins
           cp ./extracted_files/battleCatsLegendBegins.exe ./target_repo/fnf-battle-cats-legend-begins/
 
-      # 4. 대상 리포지토리에 푸시하여 배달을 완료합니다.
       - name: Push File to Target Repo
         run: |
           cd ./target_repo
           git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@://github.com"
+          git config --global user.email "github-actions[bot]@https://github.com"
           git add .
           git commit -m "소중한 튜브냥주인님께 Legend Engine 자동화 업데이트 배달 완료" || echo "변경 사항 없음"
           git push origin main
