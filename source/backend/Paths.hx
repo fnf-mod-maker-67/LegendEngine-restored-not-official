@@ -302,7 +302,7 @@ class Paths
 	inline static public function getTextFromFile(key:String, ?ignoreMods:Bool = false):String
 	{
 		var translatedKey:String = Language.getFileTranslation(key);
-		var path:String = getPath(translatedKey, TEXT, !ignoreMods);
+		var path:String = getPath(translatedKey, TEXT, null, !ignoreMods);
 
 		#if sys
 		return (FileSystem.exists(path)) ? File.getContent(path) : null;
@@ -537,11 +537,48 @@ class Paths
 	#end
 
 	#if flxanimate
-	public static function loadAnimateAtlas(spr:FlxAnimate, folderOrImg:Dynamic, spriteJson:Dynamic = null, animationJson:Dynamic = null)
+	// getSparrowAtlas와 같은 순서로 찾는다: 모드 폴더(현재 모드 -> 글로벌 모드) -> 에셋 폴더
+	static function getAtlasText(key:String):String
+	{
+		#if MODS_ALLOWED
+		var modded:String = modFolders(key);
+		if(FileSystem.exists(modded))
+			return File.getContent(modded);
+		#end
+
+		var assetPath:String = getPath(key, TEXT, null, false);
+		#if sys
+		if(FileSystem.exists(assetPath))
+			return File.getContent(assetPath);
+		#end
+		if(OpenFlAssets.exists(assetPath, TEXT))
+			return Assets.getText(assetPath);
+		return null;
+	}
+
+	// 현재 언어 폴더에 Animation.json이 있으면 그걸 우선 사용 (getLocalizedImagePath와 같은 규칙)
+	static function getLocalizedAnimationKey(folder:String):String
+	{
+		var langCode:String = ClientPrefs.data.language;
+		if(langCode != null && langCode != ClientPrefs.defaultData.language)
+		{
+			var localizedKey:String = 'images/$langCode/$folder/Animation.json';
+			if(fileExists(localizedKey, TEXT))
+				return localizedKey;
+		}
+		return 'images/$folder/Animation.json';
+	}
+
+	/**
+	 * 필요한 파일(이미지, spritemap json, Animation.json)을 못 찾으면 에러 로그만 남기고 false를 반환한다.
+	 * (스패로우처럼 크래시 없이 처리)
+	 */
+	public static function loadAnimateAtlas(spr:FlxAnimate, folderOrImg:Dynamic, spriteJson:Dynamic = null, animationJson:Dynamic = null):Bool
 	{
 		var changedAnimJson = false;
 		var changedAtlasJson = false;
 		var changedImage = false;
+		var logName:String = Std.isOfType(folderOrImg, String) ? folderOrImg : '(custom)';
 		
 		if(spriteJson != null)
 		{
@@ -564,46 +601,53 @@ class Paths
 				var st:String = '$i';
 				if(i == 0) st = '';
 
+				var spritemapKey:String = '$originalPath/spritemap$st';
+				var localizedKey:String = getLocalizedImagePath(spritemapKey);
+
 				if(!changedAtlasJson)
 				{
-					spriteJson = getTextFromFile('images/$originalPath/spritemap$st.json');
+					spriteJson = getAtlasText('$localizedKey.json');
 					if(spriteJson != null)
 					{
-						//trace('found Sprite Json');
 						changedImage = true;
 						changedAtlasJson = true;
-						folderOrImg = image('$originalPath/spritemap$st');
+						folderOrImg = image(spritemapKey);
 						break;
 					}
 				}
-				else if(fileExists('images/$originalPath/spritemap$st.png', IMAGE))
+				else if(fileExists('$localizedKey.png', IMAGE))
 				{
-					//trace('found Sprite PNG');
 					changedImage = true;
-					folderOrImg = image('$originalPath/spritemap$st');
+					folderOrImg = image(spritemapKey);
 					break;
 				}
 			}
 
 			if(!changedImage)
 			{
-				//trace('Changing folderOrImg to FlxGraphic');
 				changedImage = true;
 				folderOrImg = image(originalPath);
 			}
 
 			if(!changedAnimJson)
 			{
-				//trace('found Animation Json');
 				changedAnimJson = true;
-				animationJson = getTextFromFile('images/$originalPath/Animation.json');
+				animationJson = getAtlasText(getLocalizedAnimationKey(originalPath));
 			}
 		}
 
-		//trace(folderOrImg);
-		//trace(spriteJson);
-		//trace(animationJson);
+		if(folderOrImg == null || spriteJson == null || animationJson == null)
+		{
+			var missing:Array<String> = [];
+			if(folderOrImg == null) missing.push('이미지(png)');
+			if(spriteJson == null) missing.push('spritemap json');
+			if(animationJson == null) missing.push('Animation.json');
+			FlxG.log.error('loadAnimateAtlas: "$logName" 로드 실패, 없는 파일: ' + missing.join(', '));
+			return false;
+		}
+
 		spr.loadAtlasEx(folderOrImg, spriteJson, animationJson);
+		return true;
 	}
 	#end
 }
