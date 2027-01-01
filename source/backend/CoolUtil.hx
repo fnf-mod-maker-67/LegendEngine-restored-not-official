@@ -25,7 +25,7 @@ class CoolUtil
 		if (!ClientPrefs.data.checkForUpdates) return;
 
 		if (url == null || url.length == 0)
-			url = "https://raw.githubusercontent.com/fnf-mod-maker-67/LegendEngine-restored-not-official/main/release.txt";
+			url = "https://raw.githubusercontent.com/fnf-mod-maker-67/LegendEngine-restored-not-official/main/gitVersion.txt";
 
 		trace('checking for updates...');
 		var http = new haxe.Http(url);

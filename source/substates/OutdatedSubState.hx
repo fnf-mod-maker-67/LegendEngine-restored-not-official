@@ -8,7 +8,7 @@ import states.TitleState;
 
 class OutdatedSubState extends MusicBeatSubstate
 {
-	// 최신 버전 (온라인 release.txt 첫 줄). 응답이 오기 전에는 현재 버전과 같게 둔다.
+	// 최신 버전 (온라인 gitVersion.txt 첫 줄). 응답이 오기 전에는 현재 버전과 같게 둔다.
 	public static var updateVersion:String = states.MainMenuState.psychEngineVersion;
 	public static var checked:Bool = false;      // 온라인 응답이 도착했는가
 	public static var checkStarted:Bool = false; // 요청을 이미 보냈는가

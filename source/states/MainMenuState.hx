@@ -21,9 +21,8 @@ enum MainMenuColumn {
 
 class MainMenuState extends MusicBeatState
 {
-	public static var psychEngineVersion:String = 'Alpha V7';
+	public static var psychEngineVersion:String = 'Beta 1';
 	public static var curSelected:Int = 0;
-	public static var gamever:String = 'ALPHA 6';
 	public static var curColumn:MainMenuColumn = LEFT;
 	var allowMouse:Bool = true;
 
@@ -171,19 +170,6 @@ class MainMenuState extends MusicBeatState
 			idx++;
 		}
 
-		
-		var psychVer:FlxText = new FlxText(12, FlxG.height - 66, 0, Language.getPhrase('psychVer','Legend Engine Version: ') + psychEngineVersion, 12);
-		psychVer.scrollFactor.set();
-		psychVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		add(psychVer);
-		var fnfVer:FlxText = new FlxText(12, FlxG.height - 45, 0, Language.getPhrase( 'fnfVer','FNF Version: ') + Application.current.meta.get('version'), 12);
-		fnfVer.scrollFactor.set();
-		fnfVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		add(fnfVer);
-		var gameVer:FlxText = new FlxText(12, FlxG.height - 24, 0, Language.getPhrase('gameVer', "Mod's Ver: ") + gamever, 12);
-		gameVer.scrollFactor.set();
-		gameVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		add(gameVer);
 		changeItem();
 
 		#if ACHIEVEMENTS_ALLOWED
