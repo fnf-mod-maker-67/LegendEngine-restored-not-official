@@ -29,17 +29,19 @@ class FPSCounter extends Sprite
 	{
 		super();
 
+		textField = new TextField();
+
 		this.x = x;
 		this.y = y;
 
 		currentFPS = 0;
-		selectable = false;
+		textField.selectable = false;
 		mouseEnabled = false;
-		defaultTextFormat = new TextFormat("_sans", 14, color);
-		autoSize = LEFT;
-		multiline = true;
+		textField.defaultTextFormat = new TextFormat("_sans", 14, color);
+		textField.autoSize = LEFT;
+		textField.multiline = true;
 		textField.text = "FPS: ";
-
+		
 		addChild(textField);
 
 		times = [];
@@ -78,7 +80,7 @@ class FPSCounter extends Sprite
 		+ '\nFPS: ${currentFPS}'
 		+ '\nMemory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}';
 
-		textColor = 0xFFFFFFFF;
+		textField.textColor = 0xFFFFFFFF;
 		if (currentFPS < FlxG.drawFramerate * 0.5)
 			textColor = 0xFFFF0000;
 	}
