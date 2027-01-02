@@ -121,19 +121,20 @@ class MainMenuState extends MusicBeatState
 			item.y += (4 - optionShit.length) * 70;
 			item.x = 50;
 		}
-
+		
+		var downItemsY:Int = 460;
 		if (leftOption != null)
 		{
-			leftItem = createMenuItem(leftOption, 25, 425);
+			leftItem = createMenuItem(leftOption, 25, downItemsY);
 			if (Locking.isLocked(leftOption)) leftItem.color = FlxColor.GRAY;
 		}
 		if (rightOption != null)
 		{
-			rightItem = createMenuItem(rightOption, 250, 425);
+			rightItem = createMenuItem(rightOption, 250, downItemsY);
 		}
 		if (downOption != null)
 		{
-			downItem = createMenuItem(downOption, 110, 425);
+			downItem = createMenuItem(downOption, 110, downItemsY);
 			if (Locking.isLocked(downOption)) downItem.color = FlxColor.GRAY;
 		}
 
@@ -147,9 +148,10 @@ class MainMenuState extends MusicBeatState
 		{
 			if (it == null) continue;
 			var oldH:Float = it.height;
+			var oldW:Float = it.width;
 			it.scale.set(it.scale.x * smallScale, it.scale.y * smallScale);
 			it.updateHitbox();
-			it.x = smallBaseX + it.x * smallScale; // 간격도 같은 비율로 축소
+			it.x = smallBaseX + oldW * smallScale; // 간격도 같은 비율로 축소
 		}
 
 		var idx:Int = 0;
