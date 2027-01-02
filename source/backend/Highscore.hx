@@ -10,9 +10,10 @@ class Highscore
 	public static function resetSong(song:String, diff:Int = 0):Void
 	{
 		var daSong:String = formatSong(song, diff);
-		setScore(daSong, 0);
-		setRating(daSong, 0);
-		setMisses(daSong, 0);
+		songMisses.remove(daSong);
+		FlxG.save.data.songMisses = songMisses;
+		FlxG.save.flush();
+
 	}
 
 	public static function resetWeek(week:String, diff:Int = 0):Void
@@ -33,12 +34,15 @@ class Highscore
 				setMisses(daSong, misses);
 		}
 
-		if (songScores.exists(daSong))
-		{
+		if (songScores.exists(daSong)) {
 			if (songScores.get(daSong) < score)
 			{
 				setScore(daSong, score);
-				if(rating >= 0) setRating(daSong, rating);
+				if (rating >= 0) setRating(daSong, rating);
+			}
+			else if (songScores.get(daSong) == score && rating > songRating.get(daSong))
+			{
+				setRating(daSong, rating);
 			}
 		}
 		else
@@ -97,7 +101,7 @@ class Highscore
 	{
 		var daSong:String = formatSong(song, diff);
 		if (!songMisses.exists(daSong))
-			setMisses(daSong, 0);
+			return 0;
 		return songMisses.get(daSong);
 	}
 
