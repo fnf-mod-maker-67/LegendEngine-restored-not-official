@@ -2469,7 +2469,10 @@ class PlayState extends MusicBeatState
 		{
 			#if !switch
 			var percent:Float = ratingPercent;
-			if(Math.isNaN(percent)) percent = 0;
+			if (Math.isNaN(percent)) {
+				percent = 0;
+			}
+			var usedPractice:Bool = ClientPrefs.getGameplaySetting('practice') || ClientPrefs.getGameplaySetting('botplay'); 
 			if (!chartingMode && !practiceMode && !usedPractice && !cpuControlled)
 				Highscore.saveScore(Song.loadedSongName, songScore, storyDifficulty, percent, songMisses);
 			#end
