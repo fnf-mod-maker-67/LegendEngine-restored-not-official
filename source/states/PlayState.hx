@@ -2470,7 +2470,8 @@ class PlayState extends MusicBeatState
 			#if !switch
 			var percent:Float = ratingPercent;
 			if(Math.isNaN(percent)) percent = 0;
-			Highscore.saveScore(Song.loadedSongName, songScore, storyDifficulty, percent, songMisses);
+			if (!chartingMode && !practiceMode && !usedPractice && !cpuControlled)
+				Highscore.saveScore(Song.loadedSongName, songScore, storyDifficulty, percent, songMisses);
 			#end
 			playbackRate = 1;
 
