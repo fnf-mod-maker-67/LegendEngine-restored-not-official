@@ -106,7 +106,6 @@ class MainMenuState extends MusicBeatState
 		add(balloonText);
 
 		WeekData.reloadWeekFiles();
-
 		for (num => option in optionShit)
 		{
 			var item:FlxSprite = createMenuItem(option, 0, (num * 100) + 30);
@@ -142,16 +141,15 @@ class MainMenuState extends MusicBeatState
 		menuItems.updateHitbox();
 		menuItems.y += 40;
 
-		var smallScale:Float = 0.8; // left/down/right 아이템만 추가로 줄이는 비율
-		var smallBaseX:Float = 25; // 세 아이템 배치의 왼쪽 기준점
+		var smallScale:Float = 0.7; // left/down/right 아이템만 추가로 줄이는 비율
+		var smallBaseX:Float = 40; // 세 아이템 배치의 왼쪽 기준점
 		for (it in [leftItem, downItem, rightItem])
 		{
 			if (it == null) continue;
 			var oldH:Float = it.height;
 			it.scale.set(it.scale.x * smallScale, it.scale.y * smallScale);
 			it.updateHitbox();
-			it.x = smallBaseX + (it.x - smallBaseX) * smallScale; // 간격도 같은 비율로 축소
-			it.y += oldH - it.height; // 아래 기준선 유지
+			it.x = smallBaseX + it.x * smallScale; // 간격도 같은 비율로 축소
 		}
 
 		var idx:Int = 0;
